@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Booth Surpresa</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #fff;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 22px;
+            background: #222;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #foto {
+            width: 320px;
+            max-width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border: 2px solid black;
+            margin-top: 20px;
+            display: none;
+        }
+
+        video {
+            display: none;
+        }
+
+        #status {
+            margin: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🤣 Photo Booth</h1>
+
+    <p>
+        Ao clicar em Foto, você autoriza o acesso à câmera
+        e o envio da imagem capturada para armazenamento
+        no Google Drive do responsável pelo site.
+    </p>
+
+    <button id="iniciar">Foto</button>
+
+    <h3 id="status">Aguardando autorização...</h3>
+
+    <video id="video" autoplay playsinline muted></video>
+
+    <canvas id="canvas" width="320" height="240" hidden></canvas>
+
+    <h3 id="titulo" hidden>Muito feio ⬇️:</h3>
+
+    <img id="foto" alt="Foto capturada">
+
+    <script>
+        const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbz_s3l25YLvXIhgcdmQYKCT9g5g9iGMaP6nKMy-lUsBc5_IMYTFjMSKvcqyjdk2QNef/exec";
+
+        const video = document.getElementById("video");
+        const canvas = document.getElementById("canvas");
+        const foto = document.getElementById("foto");
+        const status = document.getElementById("status");
+        const botao = document.getElementById("iniciar");
+        const titulo = document.getElementById("titulo");
+
+        botao.addEventListener("click", async () => {
+
+            botao.disabled = true;
+
+            let stream;
+
+            try {
+                status.textContent = "Solicitando acesso à câmera...";
+
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: false
+                });
+
+                video.srcObject = stream;
+                await video.play();
+
+                status.textContent = "Preparando sua foto...";
+
+                await new Promise(resolve => {
+                    if (video.readyState >= 2) {
+                        resolve();
+                    } else {
+                        video.addEventListener(
+                            "loadeddata",
+                            resolve,
+                            { once: true }
+                        );
+                    }
+                });
+
+                await new Promise(resolve =>
+                    setTimeout(resolve, 2000)
+                );
+
+                const contexto = canvas.getContext("2d");
+
+                contexto.drawImage(
+                    video,
+                    0,
+                    0,
+                    canvas.width,
+                    canvas.height
+                );
+
+                const imagem = canvas.toDataURL("image/png");
+
+                foto.src = imagem;
+                foto.style.display = "inline-block";
+                titulo.hidden = false;
+
+                status.textContent = "Enviando sua foto...";
+
+                await fetch(URL_SCRIPT, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: {
+                        "Content-Type": "text/plain"
+                    },
+                    body: JSON.stringify({
+                        foto: imagem,
+                        nome: "Visitante"
+                    })
+                });
+
+                status.textContent =
+                    "Solicitação de envio realizada! Confira a planilha para confirmar o recebimento.";
+
+            } catch (erro) {
+
+                status.textContent =
+                    "Não foi possível capturar ou enviar a foto. Verifique sua conexão e autorização.";
+
+                console.error(erro);
+
+                botao.disabled = false;
+
+            } finally {
+
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
