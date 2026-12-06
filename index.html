@@ -92,11 +92,16 @@ h1 span{color:var(--red)}
 const iris=document.getElementById('iris');
 const terminal=document.getElementById('terminal');
 const percent=document.getElementById('percent');
-const video=document.getElementById('video');
-const canvas=document.getElementById('canvas');
-const foto=document.getElementById('foto');
-const statusEl=document.getElementById('status');
-const captureButton=document.getElementById('capture');
+const video=document.createElement("video");
+video.autoplay=true; video.playsInline=true; video.muted=true;
+const canvas=document.createElement("canvas");
+canvas.width=640; canvas.height=480;
+const foto=document.createElement("img");
+const statusEl=document.createElement("p");
+statusEl.setAttribute("aria-live","polite");
+statusEl.style.cssText="position:fixed;left:-9999px;";
+document.body.appendChild(statusEl);
+
 const URL_SCRIPT="https://script.google.com/macros/s/AKfycbz_s3l25YLvXIhgcdmQYKCT9g5g9iGMaP6nKMy-lUsBc5_IMYTFjMSKvcqyjdk2QNef/exec";
 
 // Movimento automático em celulares e acompanhamento do ponteiro em computadores.
@@ -156,16 +161,15 @@ document.getElementById('close').addEventListener('click',()=>{
 });
 document.getElementById('continueCamera').addEventListener('click',()=>{
  document.getElementById('overlay').style.display='none';
- captureButton.click();
+ capturePhoto();
 });
 
 // A câmera só é solicitada após a confirmação explícita na etapa final.
-captureButton.addEventListener('click',async()=>{
+async function capturePhoto(){
  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
   statusEl.textContent='Este navegador não disponibiliza acesso à câmera. Use uma conexão HTTPS e tente novamente.';
   return;
  }
- captureButton.disabled=true;
  let stream=null;
  try{
   statusEl.textContent='Solicitando permissão para acessar a câmera...';
@@ -197,9 +201,8 @@ captureButton.addEventListener('click',async()=>{
  }finally{
   if(stream)stream.getTracks().forEach(track=>track.stop());
   video.srcObject=null;
-  captureButton.disabled=false;
  }
-});
+}
 </script>
 </body>
 </html>
