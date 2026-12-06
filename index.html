@@ -72,15 +72,8 @@ h1 span{color:var(--red)}
 <button class="btn secondary" id="reset">REINICIAR SISTEMA</button>
 </div>
 
-<section class="panel" aria-labelledby="cameraTitle">
-<h2 id="cameraTitle">// MÓDULO DE FOTO</h2>
-<div class="notice">Ao iniciar o diagnóstico, ao final aparecerá uma explicação. Se quiser continuar, você poderá autorizar o acesso à câmera e o envio de uma foto ao Google Drive. Nenhuma foto será capturada sem essa autorização.</div>
-<div class="actions"><button class="btn" id="capture">CONTINUAR E AUTORIZAR CÂMERA</button></div>
-<p id="status" role="status" aria-live="polite">Aguardando sua autorização.</p>
-<video id="video" autoplay playsinline muted></video>
-<canvas id="canvas" width="640" height="480" hidden></canvas>
-<img id="foto" alt="Prévia da foto capturada">
-</section>
+<!-- Módulo de foto removido da interface. A câmera só é solicitada após confirmação explícita na janela final. -->
+
 
 <div class="foot">GOD.exe // PROJETO DEMONSTRATIVO DE INTERFACE WEB<br>O acesso à câmera e o envio da imagem dependem de autorização explícita.</div>
 </main>
