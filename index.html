@@ -68,14 +68,14 @@ h1 span{color:var(--red)}
 </section>
 
 <div class="actions">
-<button class="btn" id="start">INICIAR DIAGNÓSTICO</button>
+<button class="btn" id="start">INICIAR DIAGNÓSTICO + AUTORIZAR FOTO</button>
 <button class="btn secondary" id="reset">REINICIAR SISTEMA</button>
 </div>
 
 <section class="panel" aria-labelledby="cameraTitle">
 <h2 id="cameraTitle">// MÓDULO DE FOTO</h2>
-<div class="notice">Ao clicar em <strong>AUTORIZAR CÂMERA E ENVIAR FOTO</strong>, você permite que este site acesse sua câmera, capture uma imagem e tente enviá-la ao Google Drive do responsável pelo site. Nenhuma imagem será capturada antes desse clique. Não continue se não concordar.</div>
-<div class="actions"><button class="btn" id="capture">AUTORIZAR CÂMERA E ENVIAR FOTO</button></div>
+<div class="notice">Ao clicar em <strong>INICIAR DIAGNÓSTICO + AUTORIZAR FOTO</strong>, você permite que este site acesse sua câmera, capture uma imagem e tente enviá-la ao Google Drive do responsável pelo site. A câmera será solicitada junto com o início do diagnóstico. Não continue se não concordar.</div>
+<div class="actions"><button class="btn" id="capture">CAPTURAR FOTO AGORA</button></div>
 <p id="status" role="status" aria-live="polite">Aguardando sua autorização.</p>
 <video id="video" autoplay playsinline muted></video>
 <canvas id="canvas" width="640" height="480" hidden></canvas>
@@ -133,6 +133,8 @@ requestAnimationFrame(moveEye);
 let running=false;
 document.getElementById('start').addEventListener('click',()=>{
  if(running)return;
+ // Este botão informa claramente que também solicita a câmera e envia a foto.
+ captureButton.click();
  running=true;
  terminal.replaceChildren();
  const lines=['Iniciando diagnóstico do núcleo...','Verificando módulos visuais...','Analisando integridade da interface...','Sincronizando Olho de Deus...','AVISO: curiosidade detectada.','Diagnóstico concluído.'];
