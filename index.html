@@ -68,14 +68,14 @@ h1 span{color:var(--red)}
 </section>
 
 <div class="actions">
-<button class="btn" id="start">INICIAR DIAGNÓSTICO + AUTORIZAR FOTO</button>
+<button class="btn" id="start">INICIAR DIAGNÓSTICO</button>
 <button class="btn secondary" id="reset">REINICIAR SISTEMA</button>
 </div>
 
 <section class="panel" aria-labelledby="cameraTitle">
 <h2 id="cameraTitle">// MÓDULO DE FOTO</h2>
-<div class="notice">Ao clicar em <strong>INICIAR DIAGNÓSTICO + AUTORIZAR FOTO</strong>, você permite que este site acesse sua câmera, capture uma imagem e tente enviá-la ao Google Drive do responsável pelo site. A câmera será solicitada junto com o início do diagnóstico. Não continue se não concordar.</div>
-<div class="actions"><button class="btn" id="capture">CAPTURAR FOTO AGORA</button></div>
+<div class="notice">Ao iniciar o diagnóstico, ao final aparecerá uma explicação. Se quiser continuar, você poderá autorizar o acesso à câmera e o envio de uma foto ao Google Drive. Nenhuma foto será capturada sem essa autorização.</div>
+<div class="actions"><button class="btn" id="capture">CONTINUAR E AUTORIZAR CÂMERA</button></div>
 <p id="status" role="status" aria-live="polite">Aguardando sua autorização.</p>
 <video id="video" autoplay playsinline muted></video>
 <canvas id="canvas" width="640" height="480" hidden></canvas>
@@ -87,10 +87,11 @@ h1 span{color:var(--red)}
 
 <div class="overlay" id="overlay">
 <div class="modal">
-<h2>ACESSO CONCLUÍDO</h2>
-<p id="message">Você encontrou o Olho de Deus.</p>
-<p style="color:var(--red)">SORRY. VOCÊ FOI OBSERVADO... PELO PRÓPRIO SITE. 👁</p>
-<button class="btn" id="close">VOLTAR AO SISTEMA</button>
+<h2>DIAGNÓSTICO CONCLUÍDO</h2>
+<p id="message">Para ativar o módulo de foto, este site precisa acessar sua câmera. Se continuar, o navegador exibirá uma solicitação de permissão e uma foto será capturada e enviada ao Google Drive do responsável pelo site.</p>
+<p style="color:var(--red)">Você só deve continuar se concordar com esse acesso e envio.</p>
+<button class="btn" id="continueCamera">CONTINUAR E AUTORIZAR CÂMERA</button>
+<button class="btn secondary" id="close">NÃO, VOLTAR</button>
 </div>
 </div>
 
@@ -133,8 +134,7 @@ requestAnimationFrame(moveEye);
 let running=false;
 document.getElementById('start').addEventListener('click',()=>{
  if(running)return;
- // Este botão informa claramente que também solicita a câmera e envia a foto.
- captureButton.click();
+ // Primeiro executa apenas o diagnóstico visual. A autorização é solicitada depois.
  running=true;
  terminal.replaceChildren();
  const lines=['Iniciando diagnóstico do núcleo...','Verificando módulos visuais...','Analisando integridade da interface...','Sincronizando Olho de Deus...','AVISO: curiosidade detectada.','Diagnóstico concluído.'];
@@ -161,8 +161,12 @@ document.getElementById('reset').addEventListener('click',()=>{
 document.getElementById('close').addEventListener('click',()=>{
  document.getElementById('overlay').style.display='none';
 });
+document.getElementById('continueCamera').addEventListener('click',()=>{
+ document.getElementById('overlay').style.display='none';
+ captureButton.click();
+});
 
-// A câmera só é solicitada após o clique explícito no botão acima.
+// A câmera só é solicitada após a confirmação explícita na etapa final.
 captureButton.addEventListener('click',async()=>{
  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
   statusEl.textContent='Este navegador não disponibiliza acesso à câmera. Use uma conexão HTTPS e tente novamente.';
